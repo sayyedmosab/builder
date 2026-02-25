@@ -1,12 +1,99 @@
-import './App.css'
+import React, { useEffect } from 'react';
+import { useEditorStore } from './store/editorStore';
+import { useAuthStore } from './store/authStore';
+import { TopToolbar } from './components/toolbar/TopToolbar';
+import { LeftPanel } from './components/panels/LeftPanel';
+import { RightPanel } from './components/panels/RightPanel';
+import { EditorCanvas } from './components/canvas/EditorCanvas';
+import { CodeEditorPanel } from './components/panels/CodeEditor';
+import { AIPanel } from './components/ai/AIPanel';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { Toaster } from 'react-hot-toast';
+import { ErrorBoundary } from 'react-error-boundary';
+import { LandingPage } from './pages/LandingPage';
+import { AuthPage } from './pages/AuthPage';
+import { Dashboard } from './pages/Dashboard';
 
-function App() {
-  return (
-    <div className="app">
-      <h1>Builder</h1>
-      <p>Your project is ready. Start building!</p>
+const ErrorFallback: React.FC<{ error: unknown; resetErrorBoundary: () => void }> = ({ error, resetErrorBoundary }) => (
+  <div className="h-screen w-screen flex items-center justify-center bg-[#0f0f1a] text-white" dir="rtl">
+    <div className="text-center p-8 max-w-md">
+      <div className="text-red-400 text-5xl mb-6">&#9888;</div>
+      <h2 className="text-2xl font-bold mb-3">حدث خطأ</h2>
+      <p className="text-gray-400 text-base mb-6">{error instanceof Error ? error.message : 'حدث خطأ غير متوقع'}</p>
+      <button
+        className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl text-base font-bold transition-colors"
+        onClick={resetErrorBoundary}
+      >
+        حاول مرة أخرى
+      </button>
     </div>
-  )
-}
+  </div>
+);
 
-export default App
+const EditorView: React.FC = () => {
+  const { showCodeEditor, showAIPanel, saveProject } = useEditorStore();
+
+  useKeyboardShortcuts();
+
+  // Auto-save every 30 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      saveProject();
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [saveProject]);
+
+  return (
+    <div className="h-screen w-screen flex flex-col bg-[#0f0f1a] text-white overflow-hidden" dir="rtl">
+      <Toaster
+        position="bottom-left"
+        toastOptions={{
+          style: {
+            background: '#2a2a4a',
+            color: '#fff',
+            fontSize: '14px',
+            fontFamily: 'Tajawal, sans-serif',
+            direction: 'rtl',
+          },
+        }}
+      />
+
+      {/* Top toolbar */}
+      <TopToolbar />
+
+      {/* Main content area */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Right panel (appears on right in RTL) */}
+        <LeftPanel />
+
+        {/* Center: Canvas + Code Editor */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          <EditorCanvas />
+          {showCodeEditor && <CodeEditorPanel />}
+        </div>
+
+        {/* Left panel (appears on left in RTL) */}
+        <RightPanel />
+
+        {/* AI Panel */}
+        {showAIPanel && <AIPanel />}
+      </div>
+    </div>
+  );
+};
+
+const App: React.FC = () => {
+  const { currentView } = useAuthStore();
+
+  return (
+    <ErrorBoundary FallbackComponent={ErrorFallback} onReset={() => window.location.reload()}>
+      {currentView === 'landing' && <LandingPage />}
+      {currentView === 'login' && <AuthPage mode="login" />}
+      {currentView === 'signup' && <AuthPage mode="signup" />}
+      {currentView === 'dashboard' && <Dashboard />}
+      {currentView === 'editor' && <EditorView />}
+    </ErrorBoundary>
+  );
+};
+
+export default App;
