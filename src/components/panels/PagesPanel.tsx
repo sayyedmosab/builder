@@ -33,10 +33,11 @@ export const PagesPanel: React.FC = () => {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-3 border-b border-[#2a2a4a] flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">{t.pagesPanel.title}</h3>
+      <div className="p-3 flex items-center justify-between" style={{ borderBottom: '1px solid var(--color-border-default)' }}>
+        <h3 className="section-header">{t.pagesPanel.title}</h3>
         <button
-          className="p-1.5 text-gray-400 hover:text-white hover:bg-[#2a2a4a] rounded-lg"
+          className="p-1.5 hover:text-white rounded-lg"
+          style={{ color: 'var(--color-text-secondary)' }}
           onClick={() => setShowAddForm(!showAddForm)}
           title={t.pagesPanel.addPage}
         >
@@ -45,9 +46,10 @@ export const PagesPanel: React.FC = () => {
       </div>
 
       {showAddForm && (
-        <div className="p-3 border-b border-[#2a2a4a] space-y-2">
+        <div className="p-3 space-y-2" style={{ borderBottom: '1px solid var(--color-border-default)' }}>
           <input
-            className="w-full bg-[#2a2a4a] text-white text-sm px-3 py-2.5 rounded-lg outline-none border border-transparent focus:border-blue-500"
+            className="w-full text-white text-sm px-3 py-2.5 rounded-lg outline-none border border-transparent focus:border-blue-500"
+            style={{ backgroundColor: 'var(--color-surface-3)' }}
             placeholder={t.pagesPanel.pageName}
             value={newPageName}
             onChange={(e) => setNewPageName(e.target.value)}
@@ -55,7 +57,8 @@ export const PagesPanel: React.FC = () => {
             onKeyDown={(e) => e.key === 'Enter' && handleAddPage()}
           />
           <input
-            className="w-full bg-[#2a2a4a] text-white text-sm px-3 py-2.5 rounded-lg outline-none border border-transparent focus:border-blue-500"
+            className="w-full text-white text-sm px-3 py-2.5 rounded-lg outline-none border border-transparent focus:border-blue-500"
+            style={{ backgroundColor: 'var(--color-surface-3)' }}
             placeholder={t.pagesPanel.pagePath}
             value={newPagePath}
             onChange={(e) => setNewPagePath(e.target.value)}
@@ -64,13 +67,15 @@ export const PagesPanel: React.FC = () => {
           />
           <div className="flex gap-2">
             <button
-              className="flex-1 bg-blue-600 text-white text-sm py-2 rounded-lg hover:bg-blue-700 font-bold"
+              className="flex-1 text-white text-sm py-2 rounded-lg font-bold"
+              style={{ backgroundColor: 'var(--color-accent)' }}
               onClick={handleAddPage}
             >
               {t.pagesPanel.add}
             </button>
             <button
-              className="flex-1 bg-[#2a2a4a] text-gray-400 text-sm py-2 rounded-lg hover:bg-[#3a3a5a]"
+              className="flex-1 text-sm py-2 rounded-lg"
+              style={{ backgroundColor: 'var(--color-surface-3)', color: 'var(--color-text-secondary)' }}
               onClick={() => setShowAddForm(false)}
             >
               {t.pagesPanel.cancel}
@@ -85,17 +90,24 @@ export const PagesPanel: React.FC = () => {
             key={page.id}
             className={`flex items-center gap-2 px-3 py-2.5 cursor-pointer group transition-colors ${
               currentPageId === page.id
-                ? 'bg-blue-600/20 border-r-2 border-blue-500'
-                : 'hover:bg-[#2a2a4a]'
+                ? 'border-r-2'
+                : ''
             }`}
+            style={{
+              backgroundColor: currentPageId === page.id ? 'var(--color-accent-subtle)' : undefined,
+              borderColor: currentPageId === page.id ? 'var(--color-accent)' : undefined,
+            }}
             onClick={() => setCurrentPage(page.id)}
+            onMouseEnter={(e) => { if (currentPageId !== page.id) e.currentTarget.style.backgroundColor = 'var(--color-surface-3)'; }}
+            onMouseLeave={(e) => { if (currentPageId !== page.id) e.currentTarget.style.backgroundColor = ''; }}
           >
-            <FiFile size={16} className={currentPageId === page.id ? 'text-blue-400' : 'text-gray-500'} />
+            <FiFile size={16} style={{ color: currentPageId === page.id ? 'var(--color-accent-hover)' : 'var(--color-text-tertiary)' }} />
 
             {editingPageId === page.id ? (
               <div className="flex items-center gap-1 flex-1">
                 <input
-                  className="flex-1 bg-[#2a2a4a] text-white text-sm px-2 py-1 rounded outline-none border border-blue-500"
+                  className="flex-1 text-white text-sm px-2 py-1 rounded outline-none"
+                  style={{ backgroundColor: 'var(--color-surface-3)', border: '1px solid var(--color-accent)' }}
                   value={editName}
                   autoFocus
                   onChange={(e) => setEditName(e.target.value)}
@@ -114,15 +126,16 @@ export const PagesPanel: React.FC = () => {
             ) : (
               <>
                 <div className="flex-1 min-w-0">
-                  <div className={`text-sm truncate ${currentPageId === page.id ? 'text-white' : 'text-gray-300'}`}>
+                  <div className={`text-sm truncate ${currentPageId === page.id ? 'text-white' : ''}`} style={{ color: currentPageId === page.id ? undefined : 'var(--color-text-secondary)' }}>
                     {page.name}
                   </div>
-                  <div className="text-xs text-gray-500 truncate" dir="ltr">{page.path}</div>
+                  <div className="text-xs truncate" style={{ color: 'var(--color-text-tertiary)' }} dir="ltr">{page.path}</div>
                 </div>
 
                 <div className="hidden group-hover:flex items-center gap-1">
                   <button
-                    className="p-1 text-gray-500 hover:text-white"
+                    className="p-1 hover:text-white"
+                    style={{ color: 'var(--color-text-tertiary)' }}
                     onClick={(e) => {
                       e.stopPropagation();
                       setEditingPageId(page.id);
@@ -134,7 +147,8 @@ export const PagesPanel: React.FC = () => {
                   </button>
                   {project.pages.length > 1 && (
                     <button
-                      className="p-1 text-gray-500 hover:text-red-400"
+                      className="p-1 hover:text-red-400"
+                      style={{ color: 'var(--color-text-tertiary)' }}
                       onClick={(e) => {
                         e.stopPropagation();
                         setDeletePageId(page.id);

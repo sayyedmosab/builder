@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useEditorStore } from '../../store/editorStore';
 import { useAuthStore } from '../../store/authStore';
 import { useTranslation } from '../../i18n';
 import {
   FiMonitor, FiTablet, FiSmartphone, FiZoomIn, FiZoomOut,
   FiGrid, FiEye, FiCode, FiMessageSquare, FiSave,
-  FiRotateCcw, FiRotateCw, FiLayout, FiArrowRight,
-  FiDownload,
+  FiRotateCcw, FiRotateCw, FiLayout, FiArrowLeft,
+  FiDownload, FiPackage, FiPlay, FiUpload, FiGithub,
 } from 'react-icons/fi';
 import { generateHTML } from '../../utils/codeGenerator';
+import { downloadProjectAsZip } from '../../utils/reactProjectGenerator';
+import { importReactProjectFromZip } from '../../utils/reactProjectImporter';
+import toast from 'react-hot-toast';
 
 export const TopToolbar: React.FC = () => {
   const t = useTranslation();
@@ -18,10 +21,14 @@ export const TopToolbar: React.FC = () => {
     toggleCodeEditor, toggleAIPanel, showCodeEditor, showAIPanel,
     undo, redo, historyIndex, history,
     saveProject, project, setProjectName, getCurrentPage,
+    previewMode, togglePreviewMode,
+    importReactProject,
+    toggleGitHubModal,
   } = useEditorStore();
   const { setView, updateProjectMeta } = useAuthStore();
 
   const [editing, setEditing] = useState(false);
+  const importFileRef = useRef<HTMLInputElement>(null);
 
   const handleBackToDashboard = () => {
     saveProject();
@@ -45,26 +52,80 @@ export const TopToolbar: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
+  const handleDownloadProject = () => {
+    downloadProjectAsZip(project);
+  };
+
+  const handleImportProject = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.name.endsWith('.zip')) {
+      toast.error(t.toolbar.importZipOnly || 'Please select a .zip file');
+      return;
+    }
+
+    try {
+      const result = await importReactProjectFromZip(file);
+      importReactProject(result);
+      toast.success(
+        `${t.toolbar.importSuccess || 'Project imported'}: ${result.pages.length} ${t.leftPanel.pages || 'pages'}`
+      );
+    } catch (err) {
+      console.error('Import failed:', err);
+      toast.error(t.toolbar.importError || 'Failed to import project');
+    }
+
+    if (importFileRef.current) {
+      importFileRef.current.value = '';
+    }
+  };
+
+  const canUndo = historyIndex >= 0;
+  const canRedo = historyIndex < history.length - 1;
+
   return (
-    <div className="h-14 bg-[#1a1a2e] border-b border-[#2a2a4a] flex items-center justify-between px-4 select-none">
-      {/* Right: Back + Project name + undo/redo */}
-      <div className="flex items-center gap-3">
+    <div
+      className="h-11 flex items-center justify-between px-3 select-none"
+      style={{
+        background: 'var(--color-surface-1)',
+        boxShadow: '0 1px 0 var(--color-border-subtle), 0 1px 8px rgba(0,0,0,0.3)',
+      }}
+    >
+      <div className="flex items-center gap-2.5">
         <button
-          className="flex items-center gap-2 text-sm text-gray-400 hover:text-white bg-[#2a2a4a] hover:bg-[#3a3a5a] px-3 py-2 rounded-lg transition-colors"
+          className="toolbar-btn flex items-center gap-2 text-[11px] font-medium px-2.5 py-1.5 rounded-md"
+          style={{
+            color: 'var(--color-text-secondary)',
+            background: 'var(--color-surface-3)',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'var(--color-accent-subtle)';
+            e.currentTarget.style.color = 'var(--color-text-primary)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'var(--color-surface-3)';
+            e.currentTarget.style.color = 'var(--color-text-secondary)';
+          }}
           onClick={handleBackToDashboard}
           title={t.toolbar.backToDashboard}
         >
-          <FiArrowRight size={16} />
+          <FiArrowLeft size={16} />
           <span className="hidden md:inline">{t.toolbar.backToDashboard}</span>
         </button>
 
-        <div className="w-px h-7 bg-[#2a2a4a]" />
+        <div className="w-px h-5" style={{ background: 'var(--color-border-default)' }} />
 
         <div className="flex items-center gap-2">
-          <FiLayout className="text-blue-400" size={20} />
+          <FiLayout style={{ color: 'var(--color-accent)' }} size={16} />
           {editing ? (
             <input
-              className="bg-[#2a2a4a] text-white text-base px-3 py-1.5 rounded-lg outline-none border border-blue-500 w-48"
+              className="text-sm px-2 py-1 rounded-md outline-none w-44"
+              style={{
+                background: 'var(--color-surface-3)',
+                color: 'var(--color-text-primary)',
+                border: '1px solid var(--color-accent)',
+              }}
               value={project.name}
               autoFocus
               onChange={(e) => setProjectName(e.target.value)}
@@ -73,7 +134,10 @@ export const TopToolbar: React.FC = () => {
             />
           ) : (
             <span
-              className="text-white text-base font-bold cursor-pointer hover:text-blue-300 transition-colors"
+              className="text-sm font-semibold cursor-pointer"
+              style={{ color: 'var(--color-text-primary)' }}
+              onMouseEnter={(e) => e.currentTarget.style.color = 'var(--color-accent-hover)'}
+              onMouseLeave={(e) => e.currentTarget.style.color = 'var(--color-text-primary)'}
               onDoubleClick={() => setEditing(true)}
               title={t.toolbar.doubleClickRename}
             >
@@ -82,38 +146,58 @@ export const TopToolbar: React.FC = () => {
           )}
         </div>
 
-        <div className="w-px h-7 bg-[#2a2a4a]" />
+        <div className="w-px h-5" style={{ background: 'var(--color-border-default)' }} />
 
-        <div className="flex items-center gap-1">
-          <ToolbarButton icon={<FiRotateCcw size={16} />} onClick={undo} disabled={historyIndex < 0} tooltip={t.toolbar.undo + ' (Ctrl+Z)'} />
-          <ToolbarButton icon={<FiRotateCw size={16} />} onClick={redo} disabled={historyIndex >= history.length - 1} tooltip={t.toolbar.redo + ' (Ctrl+Shift+Z)'} />
+        <div className="flex items-center gap-0.5">
+          <ToolbarButton icon={<FiRotateCcw size={16} />} onClick={undo} disabled={!canUndo} tooltip={t.toolbar.undo + ' (Ctrl+Z)'} />
+          <ToolbarButton icon={<FiRotateCw size={16} />} onClick={redo} disabled={!canRedo} tooltip={t.toolbar.redo + ' (Ctrl+Shift+Z)'} />
         </div>
       </div>
 
-      {/* Center: Viewport + Zoom */}
       <div className="flex items-center gap-3">
-        <div className="flex items-center bg-[#2a2a4a] rounded-lg p-0.5">
+        <div className="pill-tab-group">
           <ViewportButton icon={<FiMonitor size={16} />} active={viewportSize === 'desktop'} onClick={() => setViewportSize('desktop')} tooltip={t.toolbar.desktop} />
           <ViewportButton icon={<FiTablet size={16} />} active={viewportSize === 'tablet'} onClick={() => setViewportSize('tablet')} tooltip={t.toolbar.tablet} />
           <ViewportButton icon={<FiSmartphone size={16} />} active={viewportSize === 'mobile'} onClick={() => setViewportSize('mobile')} tooltip={t.toolbar.mobile} />
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <ToolbarButton icon={<FiZoomOut size={16} />} onClick={() => setZoom(zoom - 10)} tooltip={t.toolbar.zoomOut} />
-          <span className="text-sm text-gray-400 w-12 text-center font-mono" dir="ltr">{zoom}%</span>
+          <button
+            className="toolbar-btn text-[11px] font-mono w-11 text-center py-1 rounded-md cursor-pointer"
+            style={{ color: 'var(--color-text-secondary)', background: 'transparent' }}
+            onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
+            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+            onClick={() => setZoom(100)}
+            title="Reset zoom"
+            dir="ltr"
+          >
+            {zoom}%
+          </button>
           <ToolbarButton icon={<FiZoomIn size={16} />} onClick={() => setZoom(zoom + 10)} tooltip={t.toolbar.zoomIn} />
         </div>
       </div>
 
-      {/* Left: Toggle tools */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1">
+        <ToolbarButton icon={<FiPlay size={16} />} onClick={togglePreviewMode} active={previewMode} tooltip={t.toolbar.preview} />
+        <div className="w-px h-5" style={{ background: 'var(--color-border-default)' }} />
         <ToolbarButton icon={<FiGrid size={16} />} onClick={toggleGrid} active={showGrid} tooltip={t.toolbar.toggleGrid} />
         <ToolbarButton icon={<FiEye size={16} />} onClick={toggleOutlines} active={showOutlines} tooltip={t.toolbar.toggleOutlines} />
         <ToolbarButton icon={<FiCode size={16} />} onClick={toggleCodeEditor} active={showCodeEditor} tooltip={t.toolbar.codeEditor} />
         <ToolbarButton icon={<FiMessageSquare size={16} />} onClick={toggleAIPanel} active={showAIPanel} tooltip={t.toolbar.aiAssistant} />
-        <div className="w-px h-7 bg-[#2a2a4a]" />
+        <div className="w-px h-5" style={{ background: 'var(--color-border-default)' }} />
+        <ToolbarButton icon={<FiUpload size={16} />} onClick={() => importFileRef.current?.click()} tooltip={t.toolbar.importProject || 'Import Project (ZIP)'} />
         <ToolbarButton icon={<FiDownload size={16} />} onClick={handleExportHTML} tooltip={t.toolbar.exportCode} />
+        <ToolbarButton icon={<FiPackage size={16} />} onClick={handleDownloadProject} tooltip="Download Project (ZIP)" />
+        <ToolbarButton icon={<FiGithub size={16} />} onClick={toggleGitHubModal} tooltip="GitHub" />
         <ToolbarButton icon={<FiSave size={16} />} onClick={saveProject} tooltip={t.toolbar.save} />
+        <input
+          ref={importFileRef}
+          type="file"
+          accept=".zip"
+          onChange={handleImportProject}
+          className="hidden"
+        />
       </div>
     </div>
   );
@@ -127,13 +211,30 @@ const ToolbarButton: React.FC<{
   disabled?: boolean;
 }> = ({ icon, onClick, tooltip, active, disabled }) => (
   <button
-    className={`p-2 rounded-lg transition-colors ${
-      disabled
-        ? 'text-gray-600 cursor-not-allowed'
+    className="toolbar-btn p-1.5 rounded-md"
+    style={{
+      color: disabled
+        ? 'var(--color-text-tertiary)'
         : active
-        ? 'text-blue-400 bg-blue-500/20'
-        : 'text-gray-400 hover:text-white hover:bg-[#2a2a4a]'
-    }`}
+        ? 'var(--color-accent-hover)'
+        : 'var(--color-icon-default)',
+      background: active ? 'var(--color-accent-subtle)' : 'transparent',
+      opacity: disabled ? 0.25 : 1,
+      cursor: disabled ? 'not-allowed' : 'pointer',
+      pointerEvents: disabled ? 'none' : 'auto',
+    }}
+    onMouseEnter={(e) => {
+      if (!disabled && !active) {
+        e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+        e.currentTarget.style.color = 'var(--color-icon-active)';
+      }
+    }}
+    onMouseLeave={(e) => {
+      if (!disabled && !active) {
+        e.currentTarget.style.background = 'transparent';
+        e.currentTarget.style.color = 'var(--color-icon-default)';
+      }
+    }}
     onClick={onClick}
     disabled={disabled}
     title={tooltip}
@@ -149,9 +250,14 @@ const ViewportButton: React.FC<{
   tooltip?: string;
 }> = ({ icon, active, onClick, tooltip }) => (
   <button
-    className={`px-3 py-1.5 rounded-md transition-colors ${
-      active ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'
-    }`}
+    className="pill-tab"
+    style={{
+      background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
+      color: active ? 'white' : 'var(--color-icon-default)',
+      boxShadow: active ? '0 1px 2px rgba(0,0,0,0.3)' : 'none',
+      padding: '5px 10px',
+      borderRadius: '6px',
+    }}
     onClick={onClick}
     title={tooltip}
   >

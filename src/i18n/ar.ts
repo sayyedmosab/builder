@@ -134,6 +134,10 @@ const ar = {
     doubleClickRename: 'انقر مرتين لتغيير الاسم',
     preview: 'معاينة',
     exportCode: 'تصدير الكود',
+    importProject: 'استيراد مشروع (ZIP)',
+    importZipOnly: 'يرجى اختيار ملف .zip',
+    importSuccess: 'تم استيراد المشروع',
+    importError: 'فشل استيراد المشروع',
   },
 
   // Editor - Left Panel
@@ -420,6 +424,34 @@ const ar = {
     cancel: 'إلغاء',
     deleteComponent: 'حذف المكوّن',
     deletePage: 'حذف الصفحة',
+  },
+
+  // GitHub
+  github: {
+    title: 'GitHub',
+    connect: 'اتصال',
+    push: 'رفع',
+    pull: 'سحب',
+    disconnect: 'قطع الاتصال',
+    connectButton: 'اتصال بـ GitHub',
+    connectFirst: 'اتصل بـ GitHub أولاً من تبويب الاتصال.',
+    tokenDescription: 'أدخل رمز الوصول الشخصي (Personal Access Token) من GitHub. يمكنك إنشاء واحد من إعدادات المطور في GitHub.',
+    tokenPlaceholder: 'ghp_xxxxxxxxxxxxxxxxxxxx',
+    existingRepo: 'مستودع موجود',
+    newRepo: 'مستودع جديد',
+    repoName: 'اسم المستودع',
+    repoDescription: 'وصف المستودع',
+    privateRepo: 'مستودع خاص',
+    selectRepo: 'اختر مستودعاً أولاً',
+    noRepos: 'لا توجد مستودعات',
+    pushButton: 'رفع المشروع',
+    createAndPush: 'إنشاء ورفع',
+    pushSuccess: 'تم رفع المشروع بنجاح إلى GitHub',
+    pushError: 'فشل رفع المشروع',
+    pullButton: 'سحب المشروع',
+    pullDescription: 'اختر مستودعاً لسحب ملفاته إلى المحرر.',
+    pullSuccess: 'تم سحب المشروع بنجاح من GitHub',
+    pullError: 'فشل سحب المشروع',
   },
 
   // Common

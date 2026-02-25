@@ -12,35 +12,37 @@ export const LeftPanel: React.FC = () => {
   const { leftPanelTab, setLeftPanelTab } = useEditorStore();
 
   const tabs = [
-    { id: 'components' as const, label: t.leftPanel.components, icon: <FiBox size={18} /> },
-    { id: 'layers' as const, label: t.leftPanel.layers, icon: <FiLayers size={18} /> },
-    { id: 'pages' as const, label: t.leftPanel.pages, icon: <FiFile size={18} /> },
-    { id: 'assets' as const, label: t.leftPanel.assets, icon: <FiImage size={18} /> },
+    { id: 'components' as const, label: t.leftPanel.components, icon: <FiBox size={16} /> },
+    { id: 'layers' as const, label: t.leftPanel.layers, icon: <FiLayers size={16} /> },
+    { id: 'pages' as const, label: t.leftPanel.pages, icon: <FiFile size={16} /> },
+    { id: 'assets' as const, label: t.leftPanel.assets, icon: <FiImage size={16} /> },
   ];
 
   return (
-    <div className="w-72 bg-[#1e1e36] border-l border-[#2a2a4a] flex flex-col h-full">
-      {/* Tab bar */}
-      <div className="flex border-b border-[#2a2a4a]">
+    <div
+      className="w-72 flex flex-col h-full relative panel-noise"
+      style={{
+        background: 'var(--color-surface-1)',
+        borderLeft: '1px solid var(--color-border-subtle)',
+      }}
+    >
+      <div
+        className="pill-tab-group mx-2 mt-2"
+      >
         {tabs.map((tab) => (
           <button
             key={tab.id}
-            className={`flex-1 flex flex-col items-center gap-1 py-3 px-1 text-xs transition-colors ${
-              leftPanelTab === tab.id
-                ? 'text-blue-400 border-b-2 border-blue-400 bg-blue-600/10'
-                : 'text-gray-500 hover:text-gray-300'
-            }`}
+            className={`pill-tab ${leftPanelTab === tab.id ? 'active' : ''}`}
             onClick={() => setLeftPanelTab(tab.id)}
             title={tab.label}
           >
             {tab.icon}
-            <span>{tab.label}</span>
+            <span style={{ fontSize: '11px' }}>{tab.label}</span>
           </button>
         ))}
       </div>
 
-      {/* Panel content */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 overflow-hidden mt-1">
         {leftPanelTab === 'components' && <ComponentLibrary />}
         {leftPanelTab === 'layers' && <LayersPanel />}
         {leftPanelTab === 'pages' && <PagesPanel />}

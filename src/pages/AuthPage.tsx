@@ -44,7 +44,7 @@ export const AuthPage: React.FC<{ mode: 'login' | 'signup' }> = ({ mode }) => {
   const isLogin = mode === 'login';
 
   return (
-    <div className="min-h-screen bg-[#0a0a1a] flex items-center justify-center px-4" dir="rtl">
+    <div className="min-h-screen flex items-center justify-center px-4" dir="rtl" style={{ backgroundColor: 'var(--color-base)' }}>
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-10">
@@ -57,19 +57,19 @@ export const AuthPage: React.FC<{ mode: 'login' | 'signup' }> = ({ mode }) => {
           <h1 className="text-3xl font-bold text-white mb-2">
             {isLogin ? t.auth.login : t.auth.signup}
           </h1>
-          <p className="text-base text-gray-400">
+          <p className="text-base" style={{ color: 'var(--color-text-secondary)' }}>
             {isLogin ? 'أدخل بياناتك للوصول إلى مشاريعك' : 'أنشئ حسابك وابدأ البناء'}
           </p>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="bg-[#1a1a2e] border border-[#2a2a4a] rounded-2xl p-8 space-y-5">
+        <form onSubmit={handleSubmit} className="rounded-2xl p-8 space-y-5" style={{ backgroundColor: 'var(--color-surface-1)', border: '1px solid var(--color-border-default)' }}>
           {!isLogin && (
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">{t.auth.name}</label>
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>{t.auth.name}</label>
               <input
                 type="text"
-                className="w-full bg-[#0f0f1a] text-white text-base px-4 py-3.5 rounded-xl border border-[#3a3a5a] focus:border-blue-500 outline-none transition-colors"
+                className="w-full input-themed text-base px-4 py-3.5 rounded-xl outline-none"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="محمد أحمد"
@@ -78,10 +78,10 @@ export const AuthPage: React.FC<{ mode: 'login' | 'signup' }> = ({ mode }) => {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">{t.auth.email}</label>
+            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>{t.auth.email}</label>
             <input
               type="email"
-              className="w-full bg-[#0f0f1a] text-white text-base px-4 py-3.5 rounded-xl border border-[#3a3a5a] focus:border-blue-500 outline-none transition-colors"
+              className="w-full input-themed text-base px-4 py-3.5 rounded-xl outline-none"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
@@ -90,10 +90,10 @@ export const AuthPage: React.FC<{ mode: 'login' | 'signup' }> = ({ mode }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-2">{t.auth.password}</label>
+            <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>{t.auth.password}</label>
             <input
               type="password"
-              className="w-full bg-[#0f0f1a] text-white text-base px-4 py-3.5 rounded-xl border border-[#3a3a5a] focus:border-blue-500 outline-none transition-colors"
+              className="w-full input-themed text-base px-4 py-3.5 rounded-xl outline-none"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
@@ -103,10 +103,10 @@ export const AuthPage: React.FC<{ mode: 'login' | 'signup' }> = ({ mode }) => {
 
           {!isLogin && (
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">{t.auth.confirmPassword}</label>
+              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--color-text-secondary)' }}>{t.auth.confirmPassword}</label>
               <input
                 type="password"
-                className="w-full bg-[#0f0f1a] text-white text-base px-4 py-3.5 rounded-xl border border-[#3a3a5a] focus:border-blue-500 outline-none transition-colors"
+                className="w-full input-themed text-base px-4 py-3.5 rounded-xl outline-none"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
@@ -123,7 +123,7 @@ export const AuthPage: React.FC<{ mode: 'login' | 'signup' }> = ({ mode }) => {
 
           <button
             type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-xl text-base font-bold transition-colors"
+            className="w-full btn-accent text-white py-3.5 rounded-xl text-base font-bold"
           >
             {isLogin ? t.auth.loginButton : t.auth.signupButton}
           </button>
@@ -131,7 +131,8 @@ export const AuthPage: React.FC<{ mode: 'login' | 'signup' }> = ({ mode }) => {
           {isLogin && (
             <button
               type="button"
-              className="w-full text-sm text-blue-400 hover:text-blue-300 transition-colors"
+              className="w-full text-sm transition-colors"
+              style={{ color: 'var(--color-accent-hover)' }}
               onClick={() => {}}
             >
               {t.auth.forgotPassword}
@@ -140,10 +141,11 @@ export const AuthPage: React.FC<{ mode: 'login' | 'signup' }> = ({ mode }) => {
         </form>
 
         {/* Switch mode */}
-        <div className="text-center mt-6 text-base text-gray-400">
+        <div className="text-center mt-6 text-base" style={{ color: 'var(--color-text-secondary)' }}>
           {isLogin ? t.auth.noAccount : t.auth.hasAccount}{' '}
           <button
-            className="text-blue-400 hover:text-blue-300 font-semibold transition-colors"
+            className="font-semibold transition-colors"
+            style={{ color: 'var(--color-accent-hover)' }}
             onClick={() => setView(isLogin ? 'signup' : 'login')}
           >
             {isLogin ? t.auth.signupButton : t.auth.loginButton}
@@ -153,7 +155,7 @@ export const AuthPage: React.FC<{ mode: 'login' | 'signup' }> = ({ mode }) => {
         {/* Back to landing */}
         <div className="text-center mt-4">
           <button
-            className="text-sm text-gray-500 hover:text-gray-300 flex items-center justify-center gap-2 mx-auto transition-colors"
+            className="text-sm flex items-center justify-center gap-2 mx-auto transition-colors nav-link"
             onClick={() => setView('landing')}
           >
             <FiArrowRight size={14} />

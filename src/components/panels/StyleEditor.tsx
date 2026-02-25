@@ -25,7 +25,7 @@ export const StyleEditor: React.FC = () => {
 
   if (!component) {
     return (
-      <div className="flex items-center justify-center h-full text-gray-500 text-sm p-4 text-center">
+      <div className="flex items-center justify-center h-full text-sm p-4 text-center" style={{ color: 'var(--color-text-tertiary)' }}>
         Select a component to edit its styles
       </div>
     );
@@ -156,8 +156,8 @@ export const StyleEditor: React.FC = () => {
         <InputField label="Line Height" value={component.styles.lineHeight || ''} onChange={(v) => handleStyleChange('lineHeight', v)} onBlur={handleStyleBlur} />
         <InputField label="Letter Spacing" value={component.styles.letterSpacing || ''} onChange={(v) => handleStyleChange('letterSpacing', v)} onBlur={handleStyleBlur} />
         <div className="flex items-center gap-1 mb-2">
-          <span className="text-xs text-gray-400 w-20">Align</span>
-          <div className="flex items-center bg-[#1a1a2e] rounded overflow-hidden">
+          <span className="text-xs w-20" style={{ color: 'var(--color-text-secondary)' }}>Align</span>
+          <div className="flex items-center rounded overflow-hidden" style={{ backgroundColor: 'var(--color-surface-1)' }}>
             {([
               { value: 'left', icon: <FiAlignLeft size={12} /> },
               { value: 'center', icon: <FiAlignCenter size={12} /> },
@@ -166,7 +166,11 @@ export const StyleEditor: React.FC = () => {
             ] as const).map((opt) => (
               <button
                 key={opt.value}
-                className={`p-1.5 ${component.styles.textAlign === opt.value ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}
+                className={`p-1.5 ${component.styles.textAlign === opt.value ? 'text-white' : 'hover:text-white'}`}
+                style={{
+                  backgroundColor: component.styles.textAlign === opt.value ? 'var(--color-accent)' : undefined,
+                  color: component.styles.textAlign === opt.value ? undefined : 'var(--color-text-secondary)',
+                }}
                 onClick={() => {
                   handleStyleChange('textAlign', opt.value);
                   handleStyleBlur();
@@ -267,9 +271,10 @@ const StyleSection: React.FC<{
 }> = ({ title, defaultOpen = false, children }) => {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border-b border-[#2a2a4a]">
+    <div style={{ borderBottom: '1px solid var(--color-border-default)' }}>
       <button
-        className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-semibold text-gray-400 hover:text-white uppercase tracking-wider"
+        className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-semibold hover:text-white uppercase tracking-wider"
+        style={{ color: 'var(--color-text-secondary)' }}
         onClick={() => setOpen(!open)}
       >
         {open ? <FiChevronDown size={12} /> : <FiChevronRight size={12} />}
@@ -288,9 +293,10 @@ const InputField: React.FC<{
   placeholder?: string;
 }> = ({ label, value, onChange, onBlur, placeholder }) => (
   <div className="flex items-center gap-2 mb-2">
-    <span className="text-xs text-gray-400 w-20 shrink-0">{label}</span>
+    <span className="text-xs w-20 shrink-0" style={{ color: 'var(--color-text-secondary)' }}>{label}</span>
     <input
-      className="flex-1 bg-[#1a1a2e] text-white text-xs px-2 py-1.5 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+      className="flex-1 text-white text-xs px-2 py-1.5 rounded outline-none"
+      style={{ backgroundColor: 'var(--color-surface-1)', border: '1px solid var(--color-border-strong)' }}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       onBlur={onBlur}
@@ -307,9 +313,10 @@ const SelectField: React.FC<{
   onBlur?: () => void;
 }> = ({ label, value, options, onChange, onBlur }) => (
   <div className="flex items-center gap-2 mb-2">
-    <span className="text-xs text-gray-400 w-20 shrink-0">{label}</span>
+    <span className="text-xs w-20 shrink-0" style={{ color: 'var(--color-text-secondary)' }}>{label}</span>
     <select
-      className="flex-1 bg-[#1a1a2e] text-white text-xs px-2 py-1.5 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+      className="flex-1 text-white text-xs px-2 py-1.5 rounded outline-none"
+      style={{ backgroundColor: 'var(--color-surface-1)', border: '1px solid var(--color-border-strong)' }}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       onBlur={onBlur}
@@ -331,15 +338,16 @@ const ColorField: React.FC<{
   const [showPicker, setShowPicker] = useState(false);
   return (
     <div className="flex items-center gap-2 mb-2 relative">
-      <span className="text-xs text-gray-400 w-20 shrink-0">{label}</span>
+      <span className="text-xs w-20 shrink-0" style={{ color: 'var(--color-text-secondary)' }}>{label}</span>
       <div className="flex-1 flex items-center gap-1">
         <button
-          className="w-6 h-6 rounded border border-[#3a3a5a] shrink-0"
-          style={{ backgroundColor: value || 'transparent' }}
+          className="w-6 h-6 rounded shrink-0"
+          style={{ backgroundColor: value || 'transparent', border: '1px solid var(--color-border-strong)' }}
           onClick={() => setShowPicker(!showPicker)}
         />
         <input
-          className="flex-1 bg-[#1a1a2e] text-white text-xs px-2 py-1.5 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+          className="flex-1 text-white text-xs px-2 py-1.5 rounded outline-none"
+          style={{ backgroundColor: 'var(--color-surface-1)', border: '1px solid var(--color-border-strong)' }}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onBlur={onBlur}
@@ -347,10 +355,11 @@ const ColorField: React.FC<{
         />
       </div>
       {showPicker && (
-        <div className="absolute right-0 top-8 z-50 bg-[#2a2a4a] p-3 rounded-lg shadow-xl border border-[#3a3a5a]">
+        <div className="absolute right-0 top-8 z-50 p-3 rounded-lg shadow-xl" style={{ backgroundColor: 'var(--color-surface-3)', border: '1px solid var(--color-border-strong)' }}>
           <HexColorPicker color={value || '#000000'} onChange={onChange} />
           <button
-            className="mt-2 w-full text-xs text-gray-400 hover:text-white py-1"
+            className="mt-2 w-full text-xs hover:text-white py-1"
+            style={{ color: 'var(--color-text-secondary)' }}
             onClick={() => {
               setShowPicker(false);
               onBlur?.();
@@ -382,16 +391,18 @@ const SpacingEditor: React.FC<{
   return (
     <div className="mb-2">
       <div className="flex items-center gap-2 mb-1">
-        <span className="text-xs text-gray-400 w-20 shrink-0">{label}</span>
+        <span className="text-xs w-20 shrink-0" style={{ color: 'var(--color-text-secondary)' }}>{label}</span>
         <input
-          className="flex-1 bg-[#1a1a2e] text-white text-xs px-2 py-1.5 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+          className="flex-1 text-white text-xs px-2 py-1.5 rounded outline-none"
+          style={{ backgroundColor: 'var(--color-surface-1)', border: '1px solid var(--color-border-strong)' }}
           value={all}
           onChange={(e) => onChangeAll(e.target.value)}
           onBlur={onBlur}
           placeholder="e.g. 16px"
         />
         <button
-          className="text-gray-500 hover:text-white p-0.5"
+          className="hover:text-white p-0.5"
+          style={{ color: 'var(--color-text-tertiary)' }}
           onClick={() => setExpanded(!expanded)}
         >
           {expanded ? <FiChevronDown size={12} /> : <FiChevronRight size={12} />}
@@ -416,9 +427,10 @@ const MiniInput: React.FC<{
   onBlur?: () => void;
 }> = ({ label, value, onChange, onBlur }) => (
   <div className="flex items-center gap-1">
-    <span className="text-[10px] text-gray-500 w-3">{label}</span>
+    <span className="text-[10px] w-3" style={{ color: 'var(--color-text-tertiary)' }}>{label}</span>
     <input
-      className="w-full bg-[#1a1a2e] text-white text-[10px] px-1.5 py-1 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+      className="w-full text-white text-[10px] px-1.5 py-1 rounded outline-none"
+      style={{ backgroundColor: 'var(--color-surface-1)', border: '1px solid var(--color-border-strong)' }}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       onBlur={onBlur}

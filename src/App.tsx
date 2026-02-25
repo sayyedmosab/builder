@@ -5,9 +5,11 @@ import { TopToolbar } from './components/toolbar/TopToolbar';
 import { LeftPanel } from './components/panels/LeftPanel';
 import { RightPanel } from './components/panels/RightPanel';
 import { EditorCanvas } from './components/canvas/EditorCanvas';
+import { LivePreview } from './components/canvas/LivePreview';
 import { CodeEditorPanel } from './components/panels/CodeEditor';
 import { AIPanel } from './components/ai/AIPanel';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { GitHubModal } from './components/modals/GitHubModal';
 import { Toaster } from 'react-hot-toast';
 import { ErrorBoundary } from 'react-error-boundary';
 import { LandingPage } from './pages/LandingPage';
@@ -15,13 +17,13 @@ import { AuthPage } from './pages/AuthPage';
 import { Dashboard } from './pages/Dashboard';
 
 const ErrorFallback: React.FC<{ error: unknown; resetErrorBoundary: () => void }> = ({ error, resetErrorBoundary }) => (
-  <div className="h-screen w-screen flex items-center justify-center bg-[#0f0f1a] text-white" dir="rtl">
+  <div className="h-screen w-screen flex items-center justify-center bg-[var(--color-base)] text-white" dir="rtl">
     <div className="text-center p-8 max-w-md">
       <div className="text-red-400 text-5xl mb-6">&#9888;</div>
       <h2 className="text-2xl font-bold mb-3">حدث خطأ</h2>
-      <p className="text-gray-400 text-base mb-6">{error instanceof Error ? error.message : 'حدث خطأ غير متوقع'}</p>
+      <p className="text-[var(--color-text-secondary)] text-base mb-6">{error instanceof Error ? error.message : 'حدث خطأ غير متوقع'}</p>
       <button
-        className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl text-base font-bold transition-colors"
+        className="bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white px-8 py-3 rounded-xl text-base font-bold transition-colors"
         onClick={resetErrorBoundary}
       >
         حاول مرة أخرى
@@ -31,7 +33,7 @@ const ErrorFallback: React.FC<{ error: unknown; resetErrorBoundary: () => void }
 );
 
 const EditorView: React.FC = () => {
-  const { showCodeEditor, showAIPanel, saveProject } = useEditorStore();
+  const { showCodeEditor, showAIPanel, saveProject, previewMode, showGitHubModal } = useEditorStore();
 
   useKeyboardShortcuts();
 
@@ -44,12 +46,12 @@ const EditorView: React.FC = () => {
   }, [saveProject]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#0f0f1a] text-white overflow-hidden" dir="rtl">
+    <div className="h-screen w-screen flex flex-col bg-[var(--color-base)] text-white overflow-hidden" dir="rtl">
       <Toaster
         position="bottom-left"
         toastOptions={{
           style: {
-            background: '#2a2a4a',
+            background: 'var(--color-surface-3)',
             color: '#fff',
             fontSize: '14px',
             fontFamily: 'Tajawal, sans-serif',
@@ -66,9 +68,9 @@ const EditorView: React.FC = () => {
         {/* Right panel (appears on right in RTL) */}
         <LeftPanel />
 
-        {/* Center: Canvas + Code Editor */}
+        {/* Center: Canvas/Preview + Code Editor */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <EditorCanvas />
+          {previewMode ? <LivePreview /> : <EditorCanvas />}
           {showCodeEditor && <CodeEditorPanel />}
         </div>
 
@@ -78,6 +80,8 @@ const EditorView: React.FC = () => {
         {/* AI Panel */}
         {showAIPanel && <AIPanel />}
       </div>
+
+      {showGitHubModal && <GitHubModal />}
     </div>
   );
 };

@@ -12,7 +12,18 @@ import type {
   AIMessage,
   ComponentType,
 } from '../types/editor';
+import type { ProjectFileTree, VirtualFile } from '../types/projectFiles';
+import {
+  buildDefaultReactProjectFiles,
+  setFile,
+  removeFile,
+  pageToFilePath,
+  createEmptyProjectFileTree,
+} from '../types/projectFiles';
 import { createComponent } from '../utils/componentDefaults';
+import { generateReactCode, generateAppTsx } from '../utils/codeGenerator';
+import { parseJSXToComponents, canParseAsPageComponent } from '../utils/jsxParser';
+import type { ImportResult } from '../utils/reactProjectImporter';
 
 interface EditorState {
   // Project
@@ -33,6 +44,8 @@ interface EditorState {
   showCodeEditor: boolean;
   showAIPanel: boolean;
   isDragging: boolean;
+  previewMode: boolean;
+  showGitHubModal: boolean;
 
   // History
   history: HistoryEntry[];
@@ -45,6 +58,9 @@ interface EditorState {
 
   // Clipboard
   clipboard: EditorComponent | null;
+
+  // Virtual File System
+  projectFileTree: ProjectFileTree;
 
   // Actions - Project
   setProjectName: (name: string) => void;
@@ -83,6 +99,8 @@ interface EditorState {
   toggleCodeEditor: () => void;
   toggleAIPanel: () => void;
   setIsDragging: (dragging: boolean) => void;
+  togglePreviewMode: () => void;
+  toggleGitHubModal: () => void;
 
   // Actions - History
   undo: () => void;
@@ -99,8 +117,24 @@ interface EditorState {
   setAILoading: (loading: boolean) => void;
   clearAIMessages: () => void;
 
+  // Actions - Import
+  importReactProject: (result: ImportResult) => void;
+
   // Actions - Global Styles
   setGlobalStyles: (css: string) => void;
+
+  // Actions - Code Sync
+  updatePageFromCode: (pageId: string, code: string) => boolean;
+  updateCurrentPageFromCode: (code: string) => boolean;
+
+  // Actions - Virtual File System
+  initProjectFileTree: () => void;
+  setProjectFile: (path: string, content: string, language: VirtualFile['language'], isGenerated?: boolean) => void;
+  removeProjectFile: (path: string) => void;
+  getProjectFile: (path: string) => VirtualFile | undefined;
+  getProjectFiles: () => ProjectFileTree;
+  syncPageToFileTree: (pageId: string) => void;
+  syncAllPagesToFileTree: () => void;
 
   // Helpers
   getCurrentPage: () => Page;
@@ -223,6 +257,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   showCodeEditor: false,
   showAIPanel: false,
   isDragging: false,
+  previewMode: false,
+  showGitHubModal: false,
   history: [],
   historyIndex: -1,
   llmConfig: {
@@ -235,6 +271,7 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   aiMessages: [],
   aiLoading: false,
   clipboard: null,
+  projectFileTree: createEmptyProjectFileTree(),
 
   // Project actions
   setProjectName: (name) =>
@@ -519,6 +556,8 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   toggleCodeEditor: () => set((s) => ({ showCodeEditor: !s.showCodeEditor })),
   toggleAIPanel: () => set((s) => ({ showAIPanel: !s.showAIPanel })),
   setIsDragging: (dragging) => set({ isDragging: dragging }),
+  togglePreviewMode: () => set((s) => ({ previewMode: !s.previewMode })),
+  toggleGitHubModal: () => set((s) => ({ showGitHubModal: !s.showGitHubModal })),
 
   // History
   undo: () => {
@@ -588,11 +627,110 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   clearAIMessages: () => set({ aiMessages: [] }),
 
+  // Import
+  importReactProject: (result: ImportResult) => {
+    const newProject = {
+      ...get().project,
+      name: result.projectName,
+      pages: result.pages,
+      globalStyles: result.globalStyles || get().project.globalStyles,
+      updatedAt: new Date().toISOString(),
+    };
+    set({
+      project: newProject,
+      currentPageId: result.pages[0]?.id ?? '',
+      selectedComponentId: null,
+      history: [],
+      historyIndex: -1,
+      projectFileTree: result.fileTree,
+    });
+    get().pushHistory('Imported project');
+  },
+
   // Global Styles
   setGlobalStyles: (css) =>
     set((state) => ({
       project: { ...state.project, globalStyles: css },
     })),
+
+  // Code Sync
+  updatePageFromCode: (pageId, code) => {
+    if (!canParseAsPageComponent(code)) return false;
+    try {
+      const components = parseJSXToComponents(code);
+      const { project } = get();
+      set({
+        project: {
+          ...project,
+          pages: project.pages.map((p) =>
+            p.id === pageId ? { ...p, components } : p
+          ),
+        },
+        selectedComponentId: null,
+      });
+      get().pushHistory('Updated from code editor');
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
+  updateCurrentPageFromCode: (code) => {
+    const { currentPageId } = get();
+    return get().updatePageFromCode(currentPageId, code);
+  },
+
+  // Virtual File System
+  initProjectFileTree: () => {
+    const { project } = get();
+    const tree = buildDefaultReactProjectFiles(project.name, project.globalStyles);
+    set({ projectFileTree: tree });
+    get().syncAllPagesToFileTree();
+  },
+
+  setProjectFile: (path, content, language, isGenerated = true) => {
+    set((state) => ({
+      projectFileTree: setFile(state.projectFileTree, path, content, language, isGenerated),
+    }));
+  },
+
+  removeProjectFile: (path) => {
+    set((state) => ({
+      projectFileTree: removeFile(state.projectFileTree, path),
+    }));
+  },
+
+  getProjectFile: (path) => {
+    return get().projectFileTree.files[path];
+  },
+
+  getProjectFiles: () => {
+    return get().projectFileTree;
+  },
+
+  syncPageToFileTree: (pageId) => {
+    const { project } = get();
+    const page = project.pages.find((p) => p.id === pageId);
+    if (!page) return;
+
+    const code = generateReactCode(page);
+    const filePath = pageToFilePath(page.name);
+    get().setProjectFile(filePath, code, 'tsx', true);
+  },
+
+  syncAllPagesToFileTree: () => {
+    const { project } = get();
+
+    project.pages.forEach((page) => {
+      const code = generateReactCode(page);
+      const filePath = pageToFilePath(page.name);
+      get().setProjectFile(filePath, code, 'tsx', true);
+    });
+
+    const appCode = generateAppTsx(project.pages);
+    get().setProjectFile('src/App.tsx', appCode, 'tsx', true);
+    get().setProjectFile('src/index.css', project.globalStyles, 'css', true);
+  },
 
   // Helpers
   getCurrentPage: () => {

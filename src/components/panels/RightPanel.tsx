@@ -3,7 +3,7 @@ import { useEditorStore } from '../../store/editorStore';
 import { useTranslation } from '../../i18n';
 import { StyleEditor } from './StyleEditor';
 import { PropsEditor } from './PropsEditor';
-import { FiSliders, FiSettings, FiTool } from 'react-icons/fi';
+import { FiSliders, FiSettings, FiZap } from 'react-icons/fi';
 
 export const RightPanel: React.FC = () => {
   const t = useTranslation();
@@ -13,42 +13,53 @@ export const RightPanel: React.FC = () => {
   const tabs = [
     { id: 'style' as const, label: t.rightPanel.style, icon: <FiSliders size={16} /> },
     { id: 'props' as const, label: t.rightPanel.props, icon: <FiSettings size={16} /> },
-    { id: 'advanced' as const, label: t.rightPanel.advanced, icon: <FiTool size={16} /> },
+    { id: 'advanced' as const, label: t.rightPanel.advanced, icon: <FiZap size={16} /> },
   ];
 
   return (
-    <div className="w-80 bg-[#1e1e36] border-r border-[#2a2a4a] flex flex-col h-full">
-      {/* Tab bar */}
-      <div className="flex border-b border-[#2a2a4a]">
+    <div
+      className="w-80 flex flex-col h-full relative panel-noise"
+      style={{
+        background: 'var(--color-surface-1)',
+        borderRight: '1px solid var(--color-border-subtle)',
+      }}
+    >
+      <div className="pill-tab-group mx-2 mt-2">
         {tabs.map((tab) => (
           <button
             key={tab.id}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm transition-colors ${
-              rightPanelTab === tab.id
-                ? 'text-blue-400 border-b-2 border-blue-400 bg-blue-600/10'
-                : 'text-gray-500 hover:text-gray-300'
-            }`}
+            className={`pill-tab ${rightPanelTab === tab.id ? 'active' : ''}`}
             onClick={() => setRightPanelTab(tab.id)}
           >
             {tab.icon}
-            <span>{tab.label}</span>
+            <span style={{ fontSize: '11px' }}>{tab.label}</span>
           </button>
         ))}
       </div>
 
-      {/* Selected component info */}
       {selected && (
-        <div className="px-4 py-2.5 bg-[#1a1a2e] border-b border-[#2a2a4a]">
+        <div
+          className="mx-3 mt-2 px-3 py-2 rounded-md"
+          style={{
+            background: 'var(--color-surface-2)',
+            borderTop: '1px solid var(--color-border-subtle)',
+          }}
+        >
           <div className="flex items-center gap-2">
-            <div className="w-2.5 h-2.5 bg-blue-500 rounded-full" />
-            <span className="text-sm text-gray-300 truncate">{selected.label}</span>
-            <span className="text-xs text-gray-500 bg-[#2a2a4a] px-2 py-0.5 rounded" dir="ltr">{selected.type}</span>
+            <div className="w-2 h-2 rounded-full" style={{ background: 'var(--color-accent)' }} />
+            <span className="text-xs truncate" style={{ color: 'var(--color-text-secondary)' }}>{selected.label}</span>
+            <span
+              className="text-[10px] px-1.5 py-0.5 rounded font-mono"
+              style={{ background: 'var(--color-surface-3)', color: 'var(--color-text-tertiary)' }}
+              dir="ltr"
+            >
+              {selected.type}
+            </span>
           </div>
         </div>
       )}
 
-      {/* Panel content */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 overflow-hidden mt-1">
         {rightPanelTab === 'style' && <StyleEditor />}
         {rightPanelTab === 'props' && <PropsEditor />}
         {rightPanelTab === 'advanced' && <AdvancedPanel />}
@@ -64,8 +75,37 @@ const AdvancedPanel: React.FC = () => {
 
   if (!component) {
     return (
-      <div className="flex items-center justify-center h-full text-gray-500 text-base p-6 text-center">
-        {t.rightPanel.selectForAdvanced}
+      <div
+        className="flex flex-col items-center justify-center h-full p-6 text-center"
+        style={{ color: 'var(--color-text-tertiary)', fontSize: '12px', lineHeight: 1.6 }}
+      >
+        <p>{t.rightPanel.selectForAdvanced}</p>
+        <div className="mt-6 w-full max-w-[200px] space-y-2">
+          <p className="section-header mb-3">{t.advancedPanel.shortcuts}</p>
+          {[
+            ['Ctrl+Z', t.advancedPanel.undoKey],
+            ['Ctrl+D', t.advancedPanel.duplicateKey],
+            ['Delete', t.advancedPanel.deleteKey],
+            ['Escape', t.advancedPanel.escapeKey],
+          ].map(([key, desc]) => (
+            <div key={key} className="flex justify-between items-center" style={{ fontSize: '11px' }}>
+              <kbd
+                className="font-mono"
+                style={{
+                  background: 'var(--color-surface-3)',
+                  padding: '2px 6px',
+                  borderRadius: '4px',
+                  fontSize: '10px',
+                  color: 'var(--color-text-secondary)',
+                }}
+                dir="ltr"
+              >
+                {key}
+              </kbd>
+              <span style={{ color: 'var(--color-text-tertiary)' }}>{desc}</span>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -99,11 +139,18 @@ const AdvancedPanel: React.FC = () => {
   return (
     <div className="p-4 space-y-5 overflow-y-auto h-full">
       <div>
-        <label className="text-sm text-gray-400 font-semibold block mb-2">
+        <label className="section-header block mb-2">
           {t.advancedPanel.customCss}
         </label>
         <textarea
-          className="w-full bg-[#1a1a2e] text-white text-sm px-3 py-2.5 rounded-lg border border-[#3a3a5a] focus:border-blue-500 outline-none font-mono min-h-[180px] resize-y"
+          className="w-full text-xs px-3 py-2.5 rounded-lg outline-none font-mono min-h-[180px] resize-y"
+          style={{
+            background: 'var(--color-surface-2)',
+            color: 'var(--color-text-primary)',
+            border: '1px solid var(--color-border-default)',
+          }}
+          onFocus={(e) => e.currentTarget.style.borderColor = 'var(--color-accent)'}
+          onBlur={(e) => e.currentTarget.style.borderColor = 'var(--color-border-default)'}
           value={customCSS}
           onChange={(e) => setCustomCSS(e.target.value)}
           placeholder="property: value;"
@@ -111,7 +158,10 @@ const AdvancedPanel: React.FC = () => {
           dir="ltr"
         />
         <button
-          className="mt-2 w-full bg-blue-600 text-white text-sm py-2.5 rounded-lg hover:bg-blue-700 font-bold transition-colors"
+          className="mt-2 w-full text-white text-xs py-2 rounded-lg font-semibold toolbar-btn"
+          style={{ background: 'var(--color-accent)' }}
+          onMouseEnter={(e) => e.currentTarget.style.background = 'var(--color-accent-hover)'}
+          onMouseLeave={(e) => e.currentTarget.style.background = 'var(--color-accent)'}
           onClick={applyCustomCSS}
         >
           {t.advancedPanel.applyStyles}
@@ -119,34 +169,29 @@ const AdvancedPanel: React.FC = () => {
       </div>
 
       <div>
-        <label className="text-sm text-gray-400 font-semibold block mb-2">
+        <label className="section-header block mb-2">
           {t.advancedPanel.componentInfo}
         </label>
-        <div className="text-sm text-gray-400 space-y-2">
-          <div className="flex justify-between">
-            <span>{t.advancedPanel.typeLabel}:</span>
-            <span className="text-gray-300" dir="ltr">{component.type}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>{t.advancedPanel.children}:</span>
-            <span className="text-gray-300">{component.children.length}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>{t.advancedPanel.locked}:</span>
-            <span className="text-gray-300">{component.isLocked ? t.advancedPanel.yes : t.advancedPanel.no}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>{t.advancedPanel.hidden}:</span>
-            <span className="text-gray-300">{component.isHidden ? t.advancedPanel.yes : t.advancedPanel.no}</span>
-          </div>
+        <div className="space-y-2" style={{ fontSize: '12px' }}>
+          {[
+            [t.advancedPanel.typeLabel, component.type],
+            [t.advancedPanel.children, String(component.children.length)],
+            [t.advancedPanel.locked, component.isLocked ? t.advancedPanel.yes : t.advancedPanel.no],
+            [t.advancedPanel.hidden, component.isHidden ? t.advancedPanel.yes : t.advancedPanel.no],
+          ].map(([label, value]) => (
+            <div key={label} className="flex justify-between" style={{ color: 'var(--color-text-secondary)' }}>
+              <span>{label}:</span>
+              <span style={{ color: 'var(--color-text-primary)' }} dir="ltr">{value}</span>
+            </div>
+          ))}
         </div>
       </div>
 
       <div>
-        <label className="text-sm text-gray-400 font-semibold block mb-2">
+        <label className="section-header block mb-2">
           {t.advancedPanel.shortcuts}
         </label>
-        <div className="text-sm text-gray-400 space-y-2">
+        <div className="space-y-2" style={{ fontSize: '11px' }}>
           {[
             ['Delete', t.advancedPanel.deleteKey],
             ['Ctrl+Z', t.advancedPanel.undoKey],
@@ -159,10 +204,20 @@ const AdvancedPanel: React.FC = () => {
             ['Escape', t.advancedPanel.escapeKey],
           ].map(([key, desc]) => (
             <div key={key} className="flex justify-between items-center">
-              <kbd className="bg-[#2a2a4a] px-2 py-1 rounded text-gray-300 font-mono text-xs" dir="ltr">
+              <kbd
+                className="font-mono"
+                style={{
+                  background: 'var(--color-surface-3)',
+                  padding: '2px 6px',
+                  borderRadius: '4px',
+                  fontSize: '10px',
+                  color: 'var(--color-text-secondary)',
+                }}
+                dir="ltr"
+              >
                 {key}
               </kbd>
-              <span>{desc}</span>
+              <span style={{ color: 'var(--color-text-tertiary)' }}>{desc}</span>
             </div>
           ))}
         </div>

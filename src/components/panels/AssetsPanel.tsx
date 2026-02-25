@@ -55,26 +55,28 @@ export const AssetsPanel: React.FC = () => {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'image': return <FiImage size={16} className="text-blue-400" />;
+      case 'image': return <FiImage size={16} style={{ color: 'var(--color-accent-hover)' }} />;
       case 'video': return <FiVideo size={16} className="text-purple-400" />;
-      default: return <FiFile size={16} className="text-gray-400" />;
+      default: return <FiFile size={16} style={{ color: 'var(--color-text-secondary)' }} />;
     }
   };
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-3 border-b border-[#2a2a4a] flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">{t.assetsPanel.title}</h3>
+      <div className="p-3 flex items-center justify-between" style={{ borderBottom: '1px solid var(--color-border-default)' }}>
+        <h3 className="section-header">{t.assetsPanel.title}</h3>
         <div className="flex items-center gap-1">
           <button
-            className="p-1.5 text-gray-400 hover:text-white hover:bg-[#2a2a4a] rounded-lg text-sm"
+            className="p-1.5 hover:text-white rounded-lg text-sm"
+            style={{ color: 'var(--color-text-secondary)' }}
             onClick={() => fileInputRef.current?.click()}
             title={t.assetsPanel.upload}
           >
             {t.assetsPanel.upload}
           </button>
           <button
-            className="p-1.5 text-gray-400 hover:text-white hover:bg-[#2a2a4a] rounded-lg"
+            className="p-1.5 hover:text-white rounded-lg"
+            style={{ color: 'var(--color-text-secondary)' }}
             onClick={() => setShowAddForm(!showAddForm)}
             title={t.assetsPanel.addFromUrl}
           >
@@ -92,15 +94,17 @@ export const AssetsPanel: React.FC = () => {
       </div>
 
       {showAddForm && (
-        <div className="p-3 border-b border-[#2a2a4a] space-y-2">
+        <div className="p-3 space-y-2" style={{ borderBottom: '1px solid var(--color-border-default)' }}>
           <input
-            className="w-full bg-[#2a2a4a] text-white text-sm px-3 py-2.5 rounded-lg outline-none border border-transparent focus:border-blue-500"
+            className="w-full text-white text-sm px-3 py-2.5 rounded-lg outline-none border border-transparent focus:border-blue-500"
+            style={{ backgroundColor: 'var(--color-surface-3)' }}
             placeholder={t.assetsPanel.assetName}
             value={assetName}
             onChange={(e) => setAssetName(e.target.value)}
           />
           <input
-            className="w-full bg-[#2a2a4a] text-white text-sm px-3 py-2.5 rounded-lg outline-none border border-transparent focus:border-blue-500"
+            className="w-full text-white text-sm px-3 py-2.5 rounded-lg outline-none border border-transparent focus:border-blue-500"
+            style={{ backgroundColor: 'var(--color-surface-3)' }}
             placeholder={t.assetsPanel.url}
             value={assetUrl}
             onChange={(e) => setAssetUrl(e.target.value)}
@@ -108,7 +112,8 @@ export const AssetsPanel: React.FC = () => {
             dir="ltr"
           />
           <select
-            className="w-full bg-[#2a2a4a] text-white text-sm px-3 py-2.5 rounded-lg outline-none border border-transparent focus:border-blue-500"
+            className="w-full text-white text-sm px-3 py-2.5 rounded-lg outline-none border border-transparent focus:border-blue-500"
+            style={{ backgroundColor: 'var(--color-surface-3)' }}
             value={assetType}
             onChange={(e) => setAssetType(e.target.value as 'image' | 'video' | 'font' | 'other')}
           >
@@ -118,7 +123,8 @@ export const AssetsPanel: React.FC = () => {
             <option value="other">{t.assetsPanel.other}</option>
           </select>
           <button
-            className="w-full bg-blue-600 text-white text-sm py-2.5 rounded-lg hover:bg-blue-700 font-bold"
+            className="w-full text-white text-sm py-2.5 rounded-lg font-bold"
+            style={{ backgroundColor: 'var(--color-accent)' }}
             onClick={handleAddFromUrl}
           >
             {t.assetsPanel.addAsset}
@@ -128,7 +134,7 @@ export const AssetsPanel: React.FC = () => {
 
       <div className="flex-1 overflow-y-auto p-3">
         {project.assets.length === 0 ? (
-          <div className="text-center text-gray-500 text-sm py-8">
+          <div className="text-center text-sm py-8" style={{ color: 'var(--color-text-tertiary)' }}>
             {t.assetsPanel.noAssets}
           </div>
         ) : (
@@ -136,25 +142,28 @@ export const AssetsPanel: React.FC = () => {
             {project.assets.map((asset) => (
               <div
                 key={asset.id}
-                className="bg-[#2a2a4a] rounded-lg overflow-hidden group"
+                className="rounded-lg overflow-hidden group"
+                style={{ backgroundColor: 'var(--color-surface-3)' }}
               >
                 {asset.type === 'image' && (
-                  <div className="w-full h-24 bg-[#1a1a2e]">
+                  <div className="w-full h-24" style={{ backgroundColor: 'var(--color-surface-1)' }}>
                     <img src={asset.url} alt={asset.name} className="w-full h-full object-cover" />
                   </div>
                 )}
                 <div className="p-2.5 flex items-center gap-2">
                   {getIcon(asset.type)}
-                  <span className="text-sm text-gray-300 flex-1 truncate">{asset.name}</span>
+                  <span className="text-sm flex-1 truncate" style={{ color: 'var(--color-text-secondary)' }}>{asset.name}</span>
                   <button
-                    className="p-1 text-gray-500 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="p-1 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                    style={{ color: 'var(--color-text-tertiary)' }}
                     onClick={() => copyUrl(asset.url)}
                     title={t.assetsPanel.copyUrl}
                   >
                     <FiCopy size={13} />
                   </button>
                   <button
-                    className="p-1 text-gray-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="p-1 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                    style={{ color: 'var(--color-text-tertiary)' }}
                     onClick={() => removeAsset(asset.id)}
                     title={t.assetsPanel.remove}
                   >

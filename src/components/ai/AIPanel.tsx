@@ -13,9 +13,10 @@ import {
 } from '../../utils/oauthService';
 import type { EditorComponent, OAuthTokens } from '../../types/editor';
 import {
-  FiSend, FiSettings, FiTrash2, FiX, FiZap, FiCpu,
+  FiSend, FiSettings, FiTrash2, FiX, FiZap,
   FiPlus, FiLogOut, FiCheck, FiKey, FiShield,
 } from 'react-icons/fi';
+import { LuSparkles } from 'react-icons/lu';
 
 export const AIPanel: React.FC = () => {
   const t = useTranslation();
@@ -196,30 +197,30 @@ export const AIPanel: React.FC = () => {
   const hasRefreshToken = oauthConnected && !!llmConfig.oauthTokens?.refreshToken;
 
   return (
-    <div className="w-96 bg-[#1e1e36] border-r border-[#2a2a4a] flex flex-col h-full">
+    <div className="w-96 bg-[var(--color-surface-1)] border-r border-[var(--color-border-default)] flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-[#2a2a4a]">
+      <div className="flex items-center justify-between p-4 border-b border-[var(--color-border-default)]">
         <div className="flex items-center gap-2">
-          <FiCpu className="text-purple-400" size={18} />
+          <LuSparkles className="text-purple-400" size={18} />
           <span className="text-base font-bold text-white">{t.ai.title}</span>
         </div>
         <div className="flex items-center gap-1">
           <button
-            className={`p-1.5 rounded-lg transition-colors ${showConfig ? 'text-purple-400 bg-purple-500/20' : 'text-gray-400 hover:text-white'}`}
+            className={`p-1.5 rounded-lg transition-colors ${showConfig ? 'text-purple-400 bg-purple-500/20' : 'text-[var(--color-text-secondary)] hover:text-white'}`}
             onClick={() => setShowConfig(!showConfig)}
             title={t.ai.settings}
           >
             <FiSettings size={16} />
           </button>
           <button
-            className="p-1.5 text-gray-400 hover:text-white rounded-lg"
+            className="p-1.5 text-[var(--color-text-secondary)] hover:text-white rounded-lg"
             onClick={clearAIMessages}
             title={t.ai.clearChat}
           >
             <FiTrash2 size={16} />
           </button>
           <button
-            className="p-1.5 text-gray-400 hover:text-white rounded-lg"
+            className="p-1.5 text-[var(--color-text-secondary)] hover:text-white rounded-lg"
             onClick={toggleAIPanel}
           >
             <FiX size={16} />
@@ -229,12 +230,12 @@ export const AIPanel: React.FC = () => {
 
       {/* Config panel */}
       {showConfig && (
-        <div className="p-4 border-b border-[#2a2a4a] space-y-3 bg-[#1a1a2e]">
+        <div className="p-4 border-b border-[var(--color-border-default)] space-y-3 bg-[var(--color-surface-1)]">
           {/* Provider selector */}
           <div>
-            <label className="text-sm text-gray-400 block mb-1.5">{t.ai.provider}</label>
+            <label className="text-sm text-[var(--color-text-secondary)] block mb-1.5">{t.ai.provider}</label>
             <select
-              className="w-full bg-[#2a2a4a] text-white text-sm px-3 py-2.5 rounded-lg border border-[#3a3a5a] focus:border-purple-500 outline-none"
+              className="w-full bg-[var(--color-surface-3)] text-white text-sm px-3 py-2.5 rounded-lg border border-[var(--color-border-strong)] focus:border-purple-500 outline-none"
               value={llmConfig.provider}
               onChange={(e) => setLLMConfig({ provider: e.target.value as any })}
             >
@@ -247,9 +248,9 @@ export const AIPanel: React.FC = () => {
           {/* Auth method selector - only for Anthropic */}
           {llmConfig.provider === 'anthropic' && (
             <div>
-              <label className="text-sm text-gray-400 block mb-1.5">{t.ai.authMethod}</label>
+              <label className="text-sm text-[var(--color-text-secondary)] block mb-1.5">{t.ai.authMethod}</label>
               <select
-                className="w-full bg-[#2a2a4a] text-white text-sm px-3 py-2.5 rounded-lg border border-[#3a3a5a] focus:border-purple-500 outline-none"
+                className="w-full bg-[var(--color-surface-3)] text-white text-sm px-3 py-2.5 rounded-lg border border-[var(--color-border-strong)] focus:border-purple-500 outline-none"
                 value={llmConfig.authMethod}
                 onChange={(e) => setLLMConfig({ authMethod: e.target.value as any })}
               >
@@ -297,11 +298,11 @@ export const AIPanel: React.FC = () => {
                   </button>
 
                   {showCodeInput && (
-                    <div className="space-y-2 bg-[#2a2a4a] p-3 rounded-lg">
-                      <p className="text-xs text-gray-400 leading-relaxed">{t.ai.oauthCodeInstructions}</p>
+                    <div className="space-y-2 bg-[var(--color-surface-3)] p-3 rounded-lg">
+                      <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">{t.ai.oauthCodeInstructions}</p>
                       <input
                         type="text"
-                        className="w-full bg-[#1a1a2e] text-white text-sm px-3 py-2.5 rounded-lg border border-[#3a3a5a] focus:border-purple-500 outline-none font-mono"
+                        className="w-full bg-[var(--color-surface-1)] text-white text-sm px-3 py-2.5 rounded-lg border border-[var(--color-border-strong)] focus:border-purple-500 outline-none font-mono"
                         value={oauthCode}
                         onChange={(e) => setOauthCode(e.target.value)}
                         placeholder={t.ai.oauthCodePlaceholder}
@@ -344,14 +345,14 @@ export const AIPanel: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <div className="bg-[#2a2a4a] p-3 rounded-lg space-y-2">
-                    <p className="text-xs text-gray-400 leading-relaxed">{t.ai.oauthTokenInstructions}</p>
-                    <code className="block text-xs text-amber-400 bg-[#1a1a2e] p-2 rounded font-mono" dir="ltr">
+                  <div className="bg-[var(--color-surface-3)] p-3 rounded-lg space-y-2">
+                    <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed">{t.ai.oauthTokenInstructions}</p>
+                    <code className="block text-xs text-amber-400 bg-[var(--color-surface-1)] p-2 rounded font-mono" dir="ltr">
                       claude setup-token
                     </code>
                     <input
                       type="password"
-                      className="w-full bg-[#1a1a2e] text-white text-sm px-3 py-2.5 rounded-lg border border-[#3a3a5a] focus:border-purple-500 outline-none font-mono"
+                      className="w-full bg-[var(--color-surface-1)] text-white text-sm px-3 py-2.5 rounded-lg border border-[var(--color-border-strong)] focus:border-purple-500 outline-none font-mono"
                       value={oauthToken}
                       onChange={(e) => setOauthToken(e.target.value)}
                       placeholder="sk-ant-oat01-..."
@@ -378,10 +379,10 @@ export const AIPanel: React.FC = () => {
           {/* API Key input - for non-OAuth methods or non-Anthropic providers */}
           {(llmConfig.provider !== 'anthropic' || llmConfig.authMethod === 'apiKey') && (
             <div>
-              <label className="text-sm text-gray-400 block mb-1.5">{t.ai.apiKey}</label>
+              <label className="text-sm text-[var(--color-text-secondary)] block mb-1.5">{t.ai.apiKey}</label>
               <input
                 type="password"
-                className="w-full bg-[#2a2a4a] text-white text-sm px-3 py-2.5 rounded-lg border border-[#3a3a5a] focus:border-purple-500 outline-none"
+                className="w-full bg-[var(--color-surface-3)] text-white text-sm px-3 py-2.5 rounded-lg border border-[var(--color-border-strong)] focus:border-purple-500 outline-none"
                 value={llmConfig.apiKey}
                 onChange={(e) => setLLMConfig({ apiKey: e.target.value })}
                 placeholder="sk-..."
@@ -392,9 +393,9 @@ export const AIPanel: React.FC = () => {
 
           {/* Model */}
           <div>
-            <label className="text-sm text-gray-400 block mb-1.5">{t.ai.model}</label>
+            <label className="text-sm text-[var(--color-text-secondary)] block mb-1.5">{t.ai.model}</label>
             <input
-              className="w-full bg-[#2a2a4a] text-white text-sm px-3 py-2.5 rounded-lg border border-[#3a3a5a] focus:border-purple-500 outline-none"
+              className="w-full bg-[var(--color-surface-3)] text-white text-sm px-3 py-2.5 rounded-lg border border-[var(--color-border-strong)] focus:border-purple-500 outline-none"
               value={llmConfig.model}
               onChange={(e) => setLLMConfig({ model: e.target.value })}
               placeholder={llmConfig.provider === 'anthropic' ? 'claude-sonnet-4-20250514' : 'gpt-4o'}
@@ -405,9 +406,9 @@ export const AIPanel: React.FC = () => {
           {/* Custom base URL */}
           {llmConfig.provider === 'custom' && (
             <div>
-              <label className="text-sm text-gray-400 block mb-1.5">{t.ai.baseUrl}</label>
+              <label className="text-sm text-[var(--color-text-secondary)] block mb-1.5">{t.ai.baseUrl}</label>
               <input
-                className="w-full bg-[#2a2a4a] text-white text-sm px-3 py-2.5 rounded-lg border border-[#3a3a5a] focus:border-purple-500 outline-none"
+                className="w-full bg-[var(--color-surface-3)] text-white text-sm px-3 py-2.5 rounded-lg border border-[var(--color-border-strong)] focus:border-purple-500 outline-none"
                 value={llmConfig.baseUrl || ''}
                 onChange={(e) => setLLMConfig({ baseUrl: e.target.value })}
                 placeholder="https://api.example.com/v1/chat"
@@ -429,17 +430,17 @@ export const AIPanel: React.FC = () => {
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {aiMessages.length === 0 && !showConfig && (
           <div className="space-y-4">
-            <div className="text-center text-gray-500 text-sm py-2">
+            <div className="text-center text-[var(--color-text-tertiary)] text-sm py-2">
               <FiZap className="inline-block mb-1" size={18} />
               <p className="mt-2 leading-relaxed">{t.ai.aiHelp}</p>
             </div>
 
             <div className="space-y-2">
-              <span className="text-sm text-gray-500 font-semibold">{t.ai.quickActions}</span>
+              <span className="text-sm text-[var(--color-text-tertiary)] font-semibold">{t.ai.quickActions}</span>
               {quickActions.map((action, i) => (
                 <button
                   key={i}
-                  className="w-full text-right text-sm text-gray-300 bg-[#2a2a4a] hover:bg-[#3a3a5a] p-3 rounded-xl transition-colors"
+                  className="w-full text-right text-sm text-gray-300 bg-[var(--color-surface-3)] hover:bg-[var(--color-border-strong)] p-3 rounded-xl transition-colors"
                   onClick={() => setInput(action.prompt)}
                 >
                   {action.label}
@@ -455,7 +456,7 @@ export const AIPanel: React.FC = () => {
               className={`max-w-[90%] rounded-xl px-4 py-3 text-sm ${
                 msg.role === 'user'
                   ? 'bg-purple-600 text-white'
-                  : 'bg-[#2a2a4a] text-gray-200'
+                  : 'bg-[var(--color-surface-3)] text-gray-200'
               }`}
             >
               <div className="whitespace-pre-wrap break-words leading-relaxed">{msg.content}</div>
@@ -474,7 +475,7 @@ export const AIPanel: React.FC = () => {
 
         {aiLoading && (
           <div className="flex justify-end">
-            <div className="bg-[#2a2a4a] text-gray-400 rounded-xl px-4 py-3 text-sm">
+            <div className="bg-[var(--color-surface-3)] text-[var(--color-text-secondary)] rounded-xl px-4 py-3 text-sm">
               <div className="flex items-center gap-2">
                 <div className="flex gap-1">
                   <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
@@ -490,10 +491,10 @@ export const AIPanel: React.FC = () => {
       </div>
 
       {/* Input */}
-      <div className="p-4 border-t border-[#2a2a4a]">
+      <div className="p-4 border-t border-[var(--color-border-default)]">
         <div className="flex gap-2">
           <textarea
-            className="flex-1 bg-[#2a2a4a] text-white text-sm px-4 py-3 rounded-xl outline-none border border-transparent focus:border-purple-500 resize-none min-h-[44px] max-h-[120px]"
+            className="flex-1 bg-[var(--color-surface-3)] text-white text-sm px-4 py-3 rounded-xl outline-none border border-transparent focus:border-purple-500 resize-none min-h-[44px] max-h-[120px]"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
@@ -509,7 +510,7 @@ export const AIPanel: React.FC = () => {
           <button
             className={`px-4 rounded-xl transition-colors ${
               !input.trim() || aiLoading || !isConfigured
-                ? 'bg-[#2a2a4a] text-gray-600 cursor-not-allowed'
+                ? 'bg-[var(--color-surface-3)] text-[var(--color-text-tertiary)] cursor-not-allowed'
                 : 'bg-purple-600 text-white hover:bg-purple-700'
             }`}
             onClick={handleSend}

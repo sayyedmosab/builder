@@ -15,7 +15,7 @@ export const PropsEditor: React.FC = () => {
 
   if (!component) {
     return (
-      <div className="flex items-center justify-center h-full text-gray-500 text-sm p-4 text-center">
+      <div className="flex items-center justify-center h-full text-sm p-4 text-center" style={{ color: 'var(--color-text-tertiary)' }}>
         Select a component to edit its properties
       </div>
     );
@@ -26,38 +26,51 @@ export const PropsEditor: React.FC = () => {
     updateComponentProps(selectedComponentId, { [key]: value });
   };
 
+  const inputStyle = {
+    backgroundColor: 'var(--color-surface-1)',
+    border: '1px solid var(--color-border-strong)',
+  };
+
+  const surfaceInputStyle = {
+    backgroundColor: 'var(--color-surface-3)',
+    border: '1px solid transparent',
+  };
+
   return (
     <div className="flex flex-col h-full overflow-y-auto">
-      {/* Component info */}
-      <div className="p-3 border-b border-[#2a2a4a]">
+      <div className="p-3" style={{ borderBottom: '1px solid var(--color-border-default)' }}>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">
+          <span className="section-header">
             {component.type}
           </span>
           <div className="flex items-center gap-1">
             <button
-              className={`p-1 rounded ${component.isLocked ? 'text-yellow-400' : 'text-gray-500 hover:text-white'}`}
+              className={`p-1 rounded ${component.isLocked ? 'text-yellow-400' : 'hover:text-white'}`}
+              style={{ color: component.isLocked ? undefined : 'var(--color-text-tertiary)' }}
               onClick={() => toggleComponentLock(component.id)}
               title={component.isLocked ? 'Unlock' : 'Lock'}
             >
               {component.isLocked ? <FiLock size={12} /> : <FiUnlock size={12} />}
             </button>
             <button
-              className={`p-1 rounded ${component.isHidden ? 'text-yellow-400' : 'text-gray-500 hover:text-white'}`}
+              className={`p-1 rounded ${component.isHidden ? 'text-yellow-400' : 'hover:text-white'}`}
+              style={{ color: component.isHidden ? undefined : 'var(--color-text-tertiary)' }}
               onClick={() => toggleComponentVisibility(component.id)}
               title={component.isHidden ? 'Show' : 'Hide'}
             >
               {component.isHidden ? <FiEyeOff size={12} /> : <FiEye size={12} />}
             </button>
             <button
-              className="p-1 rounded text-gray-500 hover:text-white"
+              className="p-1 rounded hover:text-white"
+              style={{ color: 'var(--color-text-tertiary)' }}
               onClick={() => duplicateComponent(component.id)}
               title="Duplicate"
             >
               <FiCopy size={12} />
             </button>
             <button
-              className="p-1 rounded text-gray-500 hover:text-red-400"
+              className="p-1 rounded hover:text-red-400"
+              style={{ color: 'var(--color-text-tertiary)' }}
               onClick={() => removeComponent(component.id)}
               title="Delete"
             >
@@ -66,7 +79,8 @@ export const PropsEditor: React.FC = () => {
           </div>
         </div>
         <input
-          className="w-full bg-[#2a2a4a] text-white text-sm px-3 py-2 rounded-lg outline-none border border-transparent focus:border-blue-500"
+          className="w-full text-white text-sm px-3 py-2 rounded-lg outline-none focus:border-blue-500"
+          style={surfaceInputStyle}
           value={component.label}
           onChange={(e) => updateComponentLabel(component.id, e.target.value)}
           onBlur={() => pushHistory('Renamed component')}
@@ -74,21 +88,21 @@ export const PropsEditor: React.FC = () => {
         />
       </div>
 
-      {/* Properties based on type */}
       <div className="p-3 space-y-3">
-        {/* Content prop */}
         {('content' in component.props) && (
           <PropField label="Content">
             {component.type === 'paragraph' || component.type === 'code' ? (
               <textarea
-                className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none min-h-[80px] resize-y"
+                className="w-full text-white text-xs px-2 py-2 rounded outline-none min-h-[80px] resize-y"
+                style={inputStyle}
                 value={(component.props.content as string) || ''}
                 onChange={(e) => handlePropChange('content', e.target.value)}
                 onBlur={() => pushHistory('Updated content')}
               />
             ) : (
               <input
-                className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+                className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+                style={inputStyle}
                 value={(component.props.content as string) || ''}
                 onChange={(e) => handlePropChange('content', e.target.value)}
                 onBlur={() => pushHistory('Updated content')}
@@ -97,11 +111,11 @@ export const PropsEditor: React.FC = () => {
           </PropField>
         )}
 
-        {/* Heading level */}
         {component.type === 'heading' && (
           <PropField label="Level">
             <select
-              className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+              className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+              style={inputStyle}
               value={(component.props.level as string) || 'h2'}
               onChange={(e) => {
                 handlePropChange('level', e.target.value);
@@ -115,12 +129,12 @@ export const PropsEditor: React.FC = () => {
           </PropField>
         )}
 
-        {/* Image props */}
         {component.type === 'image' && (
           <>
             <PropField label="Source URL">
               <input
-                className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+                className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+                style={inputStyle}
                 value={(component.props.src as string) || ''}
                 onChange={(e) => handlePropChange('src', e.target.value)}
                 onBlur={() => pushHistory('Updated image source')}
@@ -129,7 +143,8 @@ export const PropsEditor: React.FC = () => {
             </PropField>
             <PropField label="Alt Text">
               <input
-                className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+                className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+                style={inputStyle}
                 value={(component.props.alt as string) || ''}
                 onChange={(e) => handlePropChange('alt', e.target.value)}
                 onBlur={() => pushHistory('Updated alt text')}
@@ -138,12 +153,12 @@ export const PropsEditor: React.FC = () => {
           </>
         )}
 
-        {/* Avatar props */}
         {component.type === 'avatar' && (
           <>
             <PropField label="Source URL">
               <input
-                className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+                className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+                style={inputStyle}
                 value={(component.props.src as string) || ''}
                 onChange={(e) => handlePropChange('src', e.target.value)}
                 onBlur={() => pushHistory('Updated avatar source')}
@@ -152,12 +167,12 @@ export const PropsEditor: React.FC = () => {
           </>
         )}
 
-        {/* Link props */}
         {component.type === 'link' && (
           <>
             <PropField label="URL">
               <input
-                className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+                className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+                style={inputStyle}
                 value={(component.props.href as string) || ''}
                 onChange={(e) => handlePropChange('href', e.target.value)}
                 onBlur={() => pushHistory('Updated link URL')}
@@ -165,7 +180,8 @@ export const PropsEditor: React.FC = () => {
             </PropField>
             <PropField label="Target">
               <select
-                className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+                className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+                style={inputStyle}
                 value={(component.props.target as string) || '_self'}
                 onChange={(e) => {
                   handlePropChange('target', e.target.value);
@@ -179,12 +195,12 @@ export const PropsEditor: React.FC = () => {
           </>
         )}
 
-        {/* Input props */}
         {(component.type === 'input' || component.type === 'textarea') && (
           <>
             <PropField label="Placeholder">
               <input
-                className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+                className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+                style={inputStyle}
                 value={(component.props.placeholder as string) || ''}
                 onChange={(e) => handlePropChange('placeholder', e.target.value)}
                 onBlur={() => pushHistory('Updated placeholder')}
@@ -192,7 +208,8 @@ export const PropsEditor: React.FC = () => {
             </PropField>
             <PropField label="Name">
               <input
-                className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+                className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+                style={inputStyle}
                 value={(component.props.name as string) || ''}
                 onChange={(e) => handlePropChange('name', e.target.value)}
                 onBlur={() => pushHistory('Updated name')}
@@ -201,7 +218,8 @@ export const PropsEditor: React.FC = () => {
             {component.type === 'input' && (
               <PropField label="Type">
                 <select
-                  className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+                  className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+                  style={inputStyle}
                   value={(component.props.type as string) || 'text'}
                   onChange={(e) => {
                     handlePropChange('type', e.target.value);
@@ -217,11 +235,11 @@ export const PropsEditor: React.FC = () => {
           </>
         )}
 
-        {/* Video props */}
         {component.type === 'video' && (
           <PropField label="Source URL">
             <input
-              className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+              className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+              style={inputStyle}
               value={(component.props.src as string) || ''}
               onChange={(e) => handlePropChange('src', e.target.value)}
               onBlur={() => pushHistory('Updated video source')}
@@ -229,11 +247,11 @@ export const PropsEditor: React.FC = () => {
           </PropField>
         )}
 
-        {/* List items */}
         {component.type === 'list' && (
           <PropField label="Items">
             <textarea
-              className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none min-h-[80px] resize-y"
+              className="w-full text-white text-xs px-2 py-2 rounded outline-none min-h-[80px] resize-y"
+              style={inputStyle}
               value={((component.props.items as string[]) || []).join('\n')}
               onChange={(e) => handlePropChange('items', e.target.value.split('\n'))}
               onBlur={() => pushHistory('Updated list items')}
@@ -242,11 +260,11 @@ export const PropsEditor: React.FC = () => {
           </PropField>
         )}
 
-        {/* Select options */}
         {component.type === 'select' && (
           <PropField label="Options">
             <textarea
-              className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none min-h-[80px] resize-y"
+              className="w-full text-white text-xs px-2 py-2 rounded outline-none min-h-[80px] resize-y"
+              style={inputStyle}
               value={((component.props.options as string[]) || []).join('\n')}
               onChange={(e) => handlePropChange('options', e.target.value.split('\n'))}
               onBlur={() => pushHistory('Updated options')}
@@ -255,11 +273,11 @@ export const PropsEditor: React.FC = () => {
           </PropField>
         )}
 
-        {/* Custom HTML */}
         {component.type === 'custom-html' && (
           <PropField label="HTML">
             <textarea
-              className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none min-h-[120px] resize-y font-mono"
+              className="w-full text-white text-xs px-2 py-2 rounded outline-none min-h-[120px] resize-y font-mono"
+              style={inputStyle}
               value={(component.props.html as string) || ''}
               onChange={(e) => handlePropChange('html', e.target.value)}
               onBlur={() => pushHistory('Updated HTML')}
@@ -267,11 +285,11 @@ export const PropsEditor: React.FC = () => {
           </PropField>
         )}
 
-        {/* Code language */}
         {component.type === 'code' && (
           <PropField label="Language">
             <select
-              className="w-full bg-[#1a1a2e] text-white text-xs px-2 py-2 rounded border border-[#3a3a5a] focus:border-blue-500 outline-none"
+              className="w-full text-white text-xs px-2 py-2 rounded outline-none"
+              style={inputStyle}
               value={(component.props.language as string) || 'javascript'}
               onChange={(e) => {
                 handlePropChange('language', e.target.value);
@@ -285,10 +303,10 @@ export const PropsEditor: React.FC = () => {
           </PropField>
         )}
 
-        {/* Component ID (read-only) */}
         <PropField label="ID">
           <input
-            className="w-full bg-[#1a1a2e] text-gray-500 text-xs px-2 py-2 rounded border border-[#3a3a5a] outline-none cursor-text"
+            className="w-full text-xs px-2 py-2 rounded outline-none cursor-text"
+            style={{ ...inputStyle, color: 'var(--color-text-tertiary)' }}
             value={component.id}
             readOnly
             onClick={(e) => {
@@ -305,7 +323,7 @@ export const PropsEditor: React.FC = () => {
 
 const PropField: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <div>
-    <label className="text-xs text-gray-400 mb-1 block">{label}</label>
+    <label className="text-xs mb-1 block" style={{ color: 'var(--color-text-secondary)' }}>{label}</label>
     {children}
   </div>
 );

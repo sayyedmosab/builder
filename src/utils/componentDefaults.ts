@@ -14,7 +14,7 @@ interface ComponentDefinition {
 export const componentDefinitions: Record<ComponentType, ComponentDefinition> = {
   container: {
     label: 'Container',
-    icon: 'FiBox',
+    icon: 'LuSquareDashed',
     category: 'layout',
     description: 'A flexible container to group elements',
     defaultProps: {},
@@ -99,7 +99,7 @@ export const componentDefinitions: Record<ComponentType, ComponentDefinition> = 
   },
   button: {
     label: 'Button',
-    icon: 'FiMousePointer',
+    icon: 'LuRectangleHorizontal',
     category: 'basic',
     description: 'A clickable button element',
     defaultProps: { content: 'Click Me', variant: 'primary' },
@@ -277,7 +277,7 @@ export const componentDefinitions: Record<ComponentType, ComponentDefinition> = 
   },
   hero: {
     label: 'Hero Section',
-    icon: 'FiLayout',
+    icon: 'LuLayoutTemplate',
     category: 'sections',
     description: 'A hero banner section',
     defaultProps: {},
@@ -449,7 +449,7 @@ export const componentDefinitions: Record<ComponentType, ComponentDefinition> = 
   },
   accordion: {
     label: 'Accordion',
-    icon: 'FiChevronDown',
+    icon: 'LuListCollapse',
     category: 'advanced',
     description: 'Collapsible content sections',
     defaultProps: {
@@ -468,7 +468,7 @@ export const componentDefinitions: Record<ComponentType, ComponentDefinition> = 
   },
   tabs: {
     label: 'Tabs',
-    icon: 'FiFolder',
+    icon: 'LuLayoutPanelTop',
     category: 'advanced',
     description: 'Tabbed content panels',
     defaultProps: {
@@ -499,7 +499,7 @@ export const componentDefinitions: Record<ComponentType, ComponentDefinition> = 
   },
   carousel: {
     label: 'Carousel',
-    icon: 'FiLayers',
+    icon: 'LuGalleryHorizontal',
     category: 'advanced',
     description: 'An image/content carousel',
     defaultProps: {
@@ -559,7 +559,7 @@ export const componentDefinitions: Record<ComponentType, ComponentDefinition> = 
   },
   'custom-html': {
     label: 'Custom HTML',
-    icon: 'FiCode',
+    icon: 'LuFileCode',
     category: 'advanced',
     description: 'Raw HTML content',
     defaultProps: {

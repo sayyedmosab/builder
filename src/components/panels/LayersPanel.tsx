@@ -16,12 +16,12 @@ export const LayersPanel: React.FC = () => {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-3 border-b border-[#2a2a4a]">
-        <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">{t.layers.title}</h3>
+      <div className="p-3" style={{ borderBottom: '1px solid var(--color-border-default)' }}>
+        <h3 className="section-header">{t.layers.title}</h3>
       </div>
       <div className="flex-1 overflow-y-auto">
         {page.components.length === 0 ? (
-          <div className="text-center text-gray-500 text-sm py-8 px-4">
+          <div className="text-center text-sm py-8 px-4" style={{ color: 'var(--color-text-tertiary)' }}>
             {t.layers.noComponents}
           </div>
         ) : (
@@ -57,17 +57,21 @@ const LayerItem: React.FC<{ component: EditorComponent; depth: number }> = ({
 
   return (
     <div>
-      {dragOver === 'above' && <div className="h-0.5 bg-blue-500 mx-2" />}
+      {dragOver === 'above' && <div className="h-0.5 mx-2" style={{ backgroundColor: 'var(--color-accent)' }} />}
       <div
         className={`flex items-center gap-1.5 px-2 py-1.5 cursor-pointer group transition-colors ${
           isSelected
-            ? 'bg-blue-600/20 border-r-2 border-blue-500'
-            : 'hover:bg-[#2a2a4a]'
+            ? 'border-r-2'
+            : ''
         }`}
-        style={{ paddingRight: `${depth * 16 + 8}px` }}
+        style={{
+          paddingRight: `${depth * 16 + 8}px`,
+          backgroundColor: isSelected ? 'var(--color-accent-subtle)' : undefined,
+          borderColor: isSelected ? 'var(--color-accent)' : undefined,
+        }}
         onClick={() => selectComponent(component.id)}
-        onMouseEnter={() => hoverComponent(component.id)}
-        onMouseLeave={() => hoverComponent(null)}
+        onMouseEnter={(e) => { hoverComponent(component.id); if (!isSelected) e.currentTarget.style.backgroundColor = 'var(--color-surface-3)'; }}
+        onMouseLeave={(e) => { hoverComponent(null); if (!isSelected) e.currentTarget.style.backgroundColor = ''; }}
         draggable
         onDragStart={(e) => {
           e.stopPropagation();
@@ -116,9 +120,9 @@ const LayerItem: React.FC<{ component: EditorComponent; depth: number }> = ({
           setDragOver(null);
         }}
       >
-        {/* Expand toggle */}
         <button
-          className={`p-0.5 ${hasChildren ? 'text-gray-400' : 'text-transparent'}`}
+          className={`p-0.5 ${hasChildren ? '' : 'text-transparent'}`}
+          style={{ color: hasChildren ? 'var(--color-text-secondary)' : undefined }}
           onClick={(e) => {
             e.stopPropagation();
             if (hasChildren) setExpanded(!expanded);
@@ -127,20 +131,20 @@ const LayerItem: React.FC<{ component: EditorComponent; depth: number }> = ({
           {expanded ? <FiChevronDown size={14} /> : <FiChevronRight size={14} />}
         </button>
 
-        {/* Component name */}
         <span
           className={`text-sm flex-1 truncate ${
-            component.isHidden ? 'text-gray-600 italic' : isSelected ? 'text-white' : 'text-gray-300'
+            component.isHidden ? 'italic' : isSelected ? 'text-white' : ''
           }`}
+          style={{ color: component.isHidden ? 'var(--color-text-tertiary)' : isSelected ? undefined : 'var(--color-text-secondary)' }}
         >
           {component.label}
-          <span className="text-gray-500 mr-1.5" dir="ltr"> ({component.type})</span>
+          <span className="mr-1.5" style={{ color: 'var(--color-text-tertiary)' }} dir="ltr"> ({component.type})</span>
         </span>
 
-        {/* Quick actions */}
         <div className="hidden group-hover:flex items-center gap-1">
           <button
-            className="p-1 text-gray-500 hover:text-white"
+            className="p-1 hover:text-white"
+            style={{ color: 'var(--color-text-tertiary)' }}
             onClick={(e) => {
               e.stopPropagation();
               toggleComponentVisibility(component.id);
@@ -150,7 +154,8 @@ const LayerItem: React.FC<{ component: EditorComponent; depth: number }> = ({
             {component.isHidden ? <FiEyeOff size={13} /> : <FiEye size={13} />}
           </button>
           <button
-            className="p-1 text-gray-500 hover:text-white"
+            className="p-1 hover:text-white"
+            style={{ color: 'var(--color-text-tertiary)' }}
             onClick={(e) => {
               e.stopPropagation();
               toggleComponentLock(component.id);
@@ -161,7 +166,8 @@ const LayerItem: React.FC<{ component: EditorComponent; depth: number }> = ({
           </button>
           <div className="relative">
             <button
-              className="p-1 text-gray-500 hover:text-white"
+              className="p-1 hover:text-white"
+              style={{ color: 'var(--color-text-tertiary)' }}
               onClick={(e) => {
                 e.stopPropagation();
                 setShowMenu(!showMenu);
@@ -170,7 +176,7 @@ const LayerItem: React.FC<{ component: EditorComponent; depth: number }> = ({
               <FiMoreVertical size={13} />
             </button>
             {showMenu && (
-              <div className="absolute left-0 top-6 bg-[#2a2a4a] border border-[#3a3a5a] rounded-lg shadow-xl py-1 z-50 min-w-[130px]">
+              <div className="absolute left-0 top-6 rounded-lg shadow-xl py-1 z-50 min-w-[130px]" style={{ backgroundColor: 'var(--color-surface-3)', border: '1px solid var(--color-border-strong)' }}>
                 <MenuButton
                   icon={<FiCopy size={14} />}
                   label={t.layers.duplicate}
@@ -195,7 +201,7 @@ const LayerItem: React.FC<{ component: EditorComponent; depth: number }> = ({
       </div>
 
       {dragOver === 'inside' && <div className="h-0.5 bg-green-500 mx-2 mr-6" />}
-      {dragOver === 'below' && !hasChildren && <div className="h-0.5 bg-blue-500 mx-2" />}
+      {dragOver === 'below' && !hasChildren && <div className="h-0.5 mx-2" style={{ backgroundColor: 'var(--color-accent)' }} />}
 
       {expanded && hasChildren && (
         <div>
@@ -229,8 +235,9 @@ const MenuButton: React.FC<{
     className={`w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors ${
       danger
         ? 'text-red-400 hover:bg-red-500/20'
-        : 'text-gray-300 hover:bg-[#3a3a5a]'
+        : 'hover:text-white'
     }`}
+    style={{ color: danger ? undefined : 'var(--color-text-secondary)' }}
     onClick={onClick}
   >
     {icon}
