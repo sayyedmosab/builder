@@ -9,7 +9,7 @@ import {
   FiEdit3, FiFileText, FiVideo, FiMinus, FiMaximize2,
   FiStar, FiSquare, FiMenu, FiAlignJustify, FiColumns,
   FiGrid, FiClipboard, FiList, FiTag, FiUser,
-  FiMaximize, FiCode, FiSearch, FiSettings,
+  FiMaximize, FiCode, FiSearch, FiSettings, FiChevronDown,
 } from 'react-icons/fi';
 import {
   LuRectangleHorizontal, LuSquareDashed, LuGalleryHorizontal,
@@ -48,6 +48,7 @@ const iconMap: Record<string, React.ReactNode> = {
   LuFileCode: <LuFileCode size={20} />,
   FiSettings: <FiSettings size={20} />,
   LuSquareDashed: <LuSquareDashed size={20} />,
+  FiChevronDown: <FiChevronDown size={20} />,
 };
 
 const componentNameMap: Record<string, string> = {
